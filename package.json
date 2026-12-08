@@ -1,0 +1,22 @@
+{
+  "dependencies": {
+    "@forge/api": "^8.6.0",
+    "@forge/bridge": "7.4.0",
+    "@forge/kvs": "^2.1.4",
+    "@forge/react": "12.6.0",
+    "@forge/resolver": "2.0.2",
+    "react": "18.2.0"
+  },
+  "description": "TriageMate — a Forge Rovo agent that triages Jira issues: finds duplicates, labels them, suggests the right owner from Teamwork Graph context, and drafts a first response.",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "main": "src/index.js",
+  "name": "triagemate",
+  "private": true,
+  "scripts": {
+    "test": "node --test"
+  },
+  "type": "module",
+  "version": "0.1.0"
+}

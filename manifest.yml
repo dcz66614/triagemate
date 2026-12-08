@@ -1,0 +1,102 @@
+modules:
+  rovo:agent:
+    - key: triage-mate
+      name: TriageMate
+      description: "Triages Jira issues: finds duplicates, labels them, suggests the
+        right owner from Teamwork Graph context, and drafts a first response."
+      prompt: resource:triage-prompt;prompt.md
+      conversationStarters:
+        - Triage this issue
+        - Find duplicates of this issue
+        - Who should own this issue?
+      actions:
+        - find-duplicates
+        - suggest-owner
+        - issue-context
+  action:
+    - key: find-duplicates
+      name: Find duplicate issues
+      function: findDuplicates
+      actionVerb: GET
+      description: |
+        For one Jira issue, finds other issues that look like duplicates of it, with a similarity score and reasons.
+        Use it for "find duplicates of this issue", "is this a duplicate" or "has this been reported before".
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: The Jira issue key, for example PROJ-123. Leave empty to use the
+            issue open on screen.
+    - key: suggest-owner
+      name: Suggest an owner
+      function: suggestOwner
+      actionVerb: GET
+      description: |
+        For one Jira issue, suggests who should own it, based on who worked on similar issues and their current
+        workload from Teamwork Graph. Use it for "who should own this issue" or "who is the best person for this".
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: The Jira issue key, for example PROJ-123. Leave empty to use the
+            issue open on screen.
+    - key: issue-context
+      name: Issue context
+      function: issueContext
+      actionVerb: GET
+      description: |
+        For one Jira issue, lists who is assigned, who reported it, who commented recently, and any goals the issue
+        is linked to. Use it for "who is involved in this issue" or "give me the context on this issue".
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: The Jira issue key, for example PROJ-123. Leave empty to use the
+            issue open on screen.
+  trigger:
+    - key: triage-on-create
+      function: autoTriage
+      events:
+        - avi:jira:created:issue
+  jira:issuePanel:
+    - key: triage-panel
+      resource: triage-panel-ui
+      resolver:
+        function: panelResolver
+      render: native
+      title: TriageMate
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  function:
+    - key: findDuplicates
+      handler: index.findDuplicates
+    - key: suggestOwner
+      handler: index.suggestOwner
+    - key: issueContext
+      handler: index.issueContext
+    - key: autoTriage
+      handler: autotriage.autoTriage
+    - key: panelResolver
+      handler: panel-resolver.rerunTriage
+resources:
+  - key: triage-prompt
+    path: prompts
+  - key: triage-panel-ui
+    path: src/panel.js
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - storage:app
+    - read:graph:issue:jira
+    - read:graph:issue-status:jira
+    - read:graph:issue-comment:jira
+    - read:graph:user:atlassian
+    - read:graph:team:atlassian
+app:
+  runtime:
+    name: nodejs22.x
+  id: ari:cloud:ecosystem::app/bbbe8da2-4102-43eb-8519-0f29b5c0f1c4
